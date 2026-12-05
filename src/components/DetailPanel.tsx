@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react'
 import type { TriageResult } from '../domain/types'
 import { formatAge, formatCover, STALE_AFTER_HOURS } from '../domain/triage'
 import { formatUtc } from '../format'
+import { X } from 'lucide-react'
 import { StatusBadge } from './StatusBadge'
+import { SupplierMark, Supplier } from './marks'
 
 interface Props {
   result: TriageResult | null
@@ -39,8 +41,9 @@ export function DetailPanel({ result, onClose }: Props) {
               <h2 id="panel-title">{r.productName}</h2>
               <StatusBadge status={r.status} />
             </div>
-            <button type="button" className="btn btn--ghost panel__close" onClick={onClose} autoFocus>
-              Close<span className="visually-hidden"> details for {r.sku}</span>
+            <button type="button" className="icon-btn panel__close" onClick={onClose} autoFocus>
+              <X size={20} aria-hidden="true" />
+              <span className="visually-hidden">Close details for {r.sku}</span>
             </button>
           </header>
 
@@ -62,7 +65,9 @@ export function DetailPanel({ result, onClose }: Props) {
             <h3 id="inputs">Inputs</h3>
             <dl className="facts">
               <dt>Primary supplier</dt>
-              <dd>{r.primary.supplier}</dd>
+              <dd>
+                <Supplier name={r.primary.supplier} />
+              </dd>
               <dt>Reported stock</dt>
               <dd>
                 {r.primary.quantity} units
@@ -113,6 +118,8 @@ export function DetailPanel({ result, onClose }: Props) {
               <ul className="backups">
                 {r.backups.map((b) => (
                   <li key={b.supplier} className="backup">
+                    <SupplierMark name={b.supplier} size={32} />
+                    <div className="backup__body">
                     <div className="backup__top">
                       <strong>{b.supplier}</strong>
                       {r.suggestedBackup?.supplier === b.supplier && <span className="tag tag--suggest">Worth checking</span>}
@@ -125,11 +132,12 @@ export function DetailPanel({ result, onClose }: Props) {
                     {!b.isFresh && b.quantity > 0 && (
                       <p className="muted small">Its stock is not suggested because the feed is older than {STALE_AFTER_HOURS} hours.</p>
                     )}
+                    </div>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="muted small">The app never switches suppliers. Any change is your decision.</p>
+            <p className="note small">The app never switches suppliers. Any change is your decision.</p>
           </section>
         </div>
       )}

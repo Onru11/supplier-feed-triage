@@ -95,6 +95,18 @@ Other decisions:
 - Malformed or invalid CSV: empty file, header only, missing columns, non-CSV text, wrong field counts, unbalanced quotes, missing fields, negative and decimal counts, bad `is_primary`, timestamps with no timezone, impossible dates, future timestamps, duplicate SKU/supplier, missing or multiple primaries, and inconsistent `units_sold_7d`. Row numbers are checked with blank lines and multi-line fields.
 - The seeded sample and a freshly downloaded sample both validate and give the same triage.
 
+## Design notes
+
+- **Job of the screen:** triage. The anchor is the **Start here** strip, which names the single most urgent SKU, why, and the next step, with a link to the reasoning.
+- **Palette:** a warm off-white background (`#f5f4ef`), white surfaces, slate ink (`#18232a` / `#56636b`), and one accent, deep teal (`#0e5c5f`). Status colors are separate from the accent: red for action, amber for verify, green for healthy. Every status also has an icon and a text label.
+- **Type:** Bricolage Grotesque for the title, headings and counts; Public Sans for everything else. Both are bundled locally with `font-display: swap`, so the app never waits on a font.
+- **Hierarchy:** three levels: the counts and the Start here strip at a glance, the table when you stop to read, and the detail panel when you need the inputs. Only the Start here strip and the detail panel are raised; everything else sits on the background with hairlines.
+- **Supplier marks:** a monogram disc whose color comes from a hash of the supplier name, so each supplier keeps the same color. The hues are muted and kept away from the status reds and greens. The logo is provisional and lives in `src/components/marks.tsx`.
+- **Icons:** one family (Lucide), one stroke weight.
+- **Small screens:** the table becomes stacked cards and the summary becomes a compact three-up strip. Checked at 390 px and 320 px.
+- **Motion:** the detail sheet slides in over 240 ms with an ease-out curve. Motion is turned off when the system asks for reduced motion.
+- **Not included:** skeleton loading, because there is no network loading (files are read locally and instantly), and a sticky bottom action bar on mobile, because the screen has no single primary action. The data actions sit at the top.
+
 ## Limitations
 
 - It's a demo: the rules, the 24-hour and 3-day thresholds, and the data are illustrative.

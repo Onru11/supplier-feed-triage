@@ -230,9 +230,9 @@ export default function App() {
               <StartIcon size={20} />
             </span>
             <div className="start__text">
-              <p className="start__eyebrow" id="start-title">
+              <h2 className="start__eyebrow" id="start-title">
                 Start here
-              </p>
+              </h2>
               <p className="start__title">
                 <span className="mono">{first.sku}</span> {first.productName}
                 <span className="start__label"> · {first.label}</span>

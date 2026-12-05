@@ -1,12 +1,48 @@
 # Supplier Feed Triage
 
-An independent concept demo, built as a portfolio piece. **It is not an official Flxpoint product**, and the rules below are demo rules, not a description of how Flxpoint works. All sample data is synthetic.
+A one-screen prototype for a retail operations manager who checks inventory feeds from several suppliers each morning. It answers: **what should I look at first, why, and what should I do next?**
 
-A retail operations manager checks inventory from several suppliers each morning. A zero in an outdated feed is not the same as a confirmed stockout. This one-screen app answers: **"What should I look at first, why, and what should I do next?"**
+> Independent concept prototype built for a portfolio. **Not an official Flxpoint product**, and the rules are demo rules, not a description of how Flxpoint works. All data is synthetic. It runs entirely in the browser, with no login, backend or API keys.
 
-## Run it
+## The key decision: a zero is not always a stockout
 
-Requires Node.js 20 or newer.
+Two suppliers report zero units, but only one of those reports is fresh.
+
+| | Fresh zero | Stale zero |
+| --- | --- | --- |
+| SKU | **BTL-0718** Insulated Water Bottle 24 oz | **KIT-2210** Ceramic Pour-Over Kettle |
+| Primary supplier | Bluegate Trading | Pinecrest Goods |
+| Reported stock | 0 | 0 |
+| Feed last updated | 4 hours ago | 30 hours ago |
+| Status | **Needs action · Out of stock** | **Needs verification** |
+| Recommended next action | Check replenishment with Bluegate Trading or review the listing. | Refresh the Pinecrest Goods feed or confirm stock with Pinecrest Goods. |
+
+A fresh zero is flagged as a stockout. A stale zero (feed older than 24 hours) asks the operator to verify the feed before acting, so the app never treats outdated data as a confirmed stockout. It also never switches suppliers on its own.
+
+## Review it in 90 seconds
+
+1. **Open the demo.** It loads synthetic sample data straight away; there is nothing to set up.
+2. **Compare the two zeros.** BTL-0718 is the top row and the "Start here" item, marked *Needs action · Out of stock*. KIT-2210 is the fifth row, marked *Needs verification*, with stock shown as *Unverified, last reported 0*.
+3. **Click either row.** The side panel shows the inputs, the rule that fired, and the recommended next action. For KIT-2210 it is Rule 1, because the feed is 30 hours old against a 24-hour limit.
+4. **Optional:** click the summary counts to filter, or use *Download sample CSV*, then *Upload CSV*, to load the same data as your own file.
+
+## 60–90 second walkthrough
+
+> **(0:00) Two zeros.** Two suppliers report zero units. Bluegate Trading says the insulated water bottle, BTL-0718, is at zero, and its feed updated 4 hours ago. Pinecrest Goods says the pour-over kettle, KIT-2210, is at zero, but its feed is 30 hours old.
+>
+> **(0:15) The decision.** A typical dashboard shows both as out of stock. This one doesn't. The fresh zero is a confirmed stockout, so it's at the top under "Start here." The stale zero is marked "Needs verification," and its stock reads "Unverified, last reported 0." The operator's first job there is to refresh or confirm the feed, not to reorder or switch suppliers.
+>
+> **(0:35) Why you can trust it.** I click the kettle. The panel shows the inputs, the rule that fired (the feed is past the 24-hour limit), and the next step. The water bottle's backup supplier has stock, but that feed is two days old, so the app doesn't suggest it either. Nothing switches suppliers automatically.
+>
+> **(0:55) The rest of the queue.** Confirmed stockouts come first, then low stock by shortest days of cover, then stale feeds, then healthy SKUs. Each status has a text label and an icon, not just a color.
+>
+> **(1:10) How I'd measure it.** The metric I'd track is time to correctly triage the first inventory issue. "Correctly" matters, because a fast wrong call on a stale zero is the failure this design prevents. This is a proposed metric. Nothing has been measured, and the prototype hasn't been tested with users.
+
+---
+
+## Run it locally
+
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
@@ -123,6 +159,10 @@ An axe-core scan (WCAG 2.2 AA plus best-practice rules) found 0 violations on th
 - **Motion:** the detail sheet slides in over 240 ms with an ease-out curve. Motion is turned off when the system asks for reduced motion.
 - **Not included:** skeleton loading, because there is no network loading (files are read locally and instantly), and a sticky bottom action bar on mobile, because the screen has no single primary action. The data actions sit at the top.
 
+## Deployment
+
+`.github/workflows/deploy-pages.yml` runs on every push to `main`. It installs with `npm ci`, runs the tests and lint, builds with `BASE_PATH=/supplier-feed-triage/` so assets, fonts and the favicon load under the GitHub Pages subpath, and publishes `dist/` to GitHub Pages. Local `npm run dev` and `npm run preview` still serve from the root.
+
 ## Limitations
 
 - It's a demo: the rules, the 24-hour and 3-day thresholds, and the data are illustrative.
@@ -131,18 +171,4 @@ An axe-core scan (WCAG 2.2 AA plus best-practice rules) found 0 violations on th
 - Only the primary feed is triaged. A stale backup is flagged in the detail panel but doesn't change the SKU's status.
 - Future-timestamp checks use the browser's clock, with no tolerance for clock skew.
 - Accessibility was checked with axe-core and keyboard tests, not with a real screen reader or a formal audit.
-- No user research has been done. The metric below is proposed, not measured.
-
-## 90-second demo script
-
-> **(0:00) Problem.** Every morning, a retail ops manager opens feeds from several suppliers. Some are fresh, some haven't updated since yesterday. If the screen shows a zero, the instinct is "we're out," but a zero in a 30-hour-old feed isn't a stockout. It's a question. This prototype answers: what should I look at first, why, and what should I do next?
->
-> **(0:15) Overview.** It opens straight into synthetic data, labelled as such, as of a fixed time. Up top: four SKUs need action, two need verification, three are healthy. The table is already sorted: confirmed stockouts first, then low stock by shortest cover, then stale feeds, then healthy.
->
-> **(0:30) The ambiguous SKU.** Look at the pour-over kettle, KIT-2210. The primary supplier reports zero. A naive dashboard would call it out of stock and maybe trigger a supplier switch. Here it says "Needs verification." Stock reads "Unverified, last reported 0," and cover reads "Not current." I open it: Rule 1 fired, because the feed is 30 hours old against a 24-hour threshold. The next step is to refresh or confirm with Pinecrest. A backup has 12 units, shown for context, and the app never switches suppliers by itself.
->
-> **(0:55) Design decision.** The key decision was to separate stale data from true stockouts. Compare the water bottle: a fresh zero, so it's a confirmed stockout. Its backup has stock, but that feed is two days old, so the app doesn't suggest it. Each status comes with its rule and inputs, so the operator can trust it or challenge it.
->
-> **(1:10) Metric.** The metric I'd track is time to correctly triage the first inventory issue: from opening the screen to taking the right first action on the top issue. "Correctly" matters. A fast wrong call on a stale zero is the failure this design prevents. I haven't measured this; it's the metric I'd instrument first.
->
-> **(1:25) Close.** Upload works with any CSV in this schema. Bad files get row-level errors, and your current data stays put.
+- No user research has been done. The metric in the walkthrough is proposed, not measured.

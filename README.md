@@ -84,7 +84,7 @@ Other decisions:
 
 ## Tests
 
-`npm test` runs 39 unit tests in `src/domain/__tests__/`, covering:
+`npm test` runs 40 unit tests in `src/domain/__tests__/`, covering:
 
 - Stale zero vs fresh zero, and stale feeds with positive stock.
 - Exactly 24 hours (fresh) vs 24 hours and 1 second (stale).
@@ -94,6 +94,22 @@ Other decisions:
 - Sort order and summary counts.
 - Malformed or invalid CSV: empty file, header only, missing columns, non-CSV text, wrong field counts, unbalanced quotes, missing fields, negative and decimal counts, bad `is_primary`, timestamps with no timezone, impossible dates, future timestamps, duplicate SKU/supplier, missing or multiple primaries, and inconsistent `units_sold_7d`. Row numbers are checked with blank lines and multi-line fields.
 - The seeded sample and a freshly downloaded sample both validate and give the same triage.
+- The "As of" time is worded the same in every browser (Safari normally writes "Dec 1, 2026 at 14:00").
+
+## Browser and accessibility checks (run on 2026-12-05)
+
+These were run with Playwright and WebDriver scripts that are not part of this repo. Each run loads the sample, checks counts and priority order, opens and closes the detail panel from the keyboard, rejects a malformed and a non-CSV upload, uploads the downloaded sample, filters, resets, and checks for overflow at 320 px and for console errors.
+
+| Browser | Result |
+| --- | --- |
+| Chrome 158 (Linux and macOS) | all checks pass |
+| Chromium 159 (macOS) | all checks pass |
+| Firefox 159 (macOS) | all checks pass |
+| WebKit 27.2 (Playwright, macOS) | all checks pass after the date-wording fix above |
+| WebKitGTK 2.52 (Linux) | all checks pass |
+| Safari 26.3 | **not run**: Safari's "Allow remote automation" setting was off |
+
+An axe-core scan (WCAG 2.2 AA plus best-practice rules) found 0 violations on the main screen, the detail panel, the rejected-upload state, a filtered view, and phone width. No manual screen-reader testing (VoiceOver, NVDA) has been done.
 
 ## Design notes
 
@@ -114,7 +130,7 @@ Other decisions:
 - Days of cover assumes sales are evenly spread over the last 7 days. It ignores lead times, seasonality, open purchase orders, and stock held by backups.
 - Only the primary feed is triaged. A stale backup is flagged in the detail panel but doesn't change the SKU's status.
 - Future-timestamp checks use the browser's clock, with no tolerance for clock skew.
-- Accessibility follows good practice (native buttons and dialog, focus return, text labels), but no formal audit or screen-reader testing has been done.
+- Accessibility was checked with axe-core and keyboard tests, not with a real screen reader or a formal audit.
 - No user research has been done. The metric below is proposed, not measured.
 
 ## 90-second demo script

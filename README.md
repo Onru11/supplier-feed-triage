@@ -1,5 +1,7 @@
 # Supplier Feed Triage
 
+**[▶ Try the live demo](https://onru11.github.io/supplier-feed-triage/)** · opens straight into synthetic sample data, no login needed
+
 A one-screen prototype for a retail operations manager who checks inventory feeds from several suppliers each morning. It answers: **what should I look at first, why, and what should I do next?**
 
 > Independent concept prototype built for a portfolio. **Not an official Flxpoint product**, and the rules are demo rules, not a description of how Flxpoint works. All data is synthetic. It runs entirely in the browser, with no login, backend or API keys.
@@ -21,7 +23,7 @@ A fresh zero is flagged as a stockout. A stale zero (feed older than 24 hours) a
 
 ## Review it in 90 seconds
 
-1. **Open the demo.** It loads synthetic sample data straight away; there is nothing to set up.
+1. **[Open the live demo](https://onru11.github.io/supplier-feed-triage/).** It loads synthetic sample data straight away; there is nothing to set up.
 2. **Compare the two zeros.** BTL-0718 is the top row and the "Start here" item, marked *Needs action · Out of stock*. KIT-2210 is the fifth row, marked *Needs verification*, with stock shown as *Unverified, last reported 0*.
 3. **Click either row.** The side panel shows the inputs, the rule that fired, and the recommended next action. For KIT-2210 it is Rule 1, because the feed is 30 hours old against a 24-hour limit.
 4. **Optional:** click the summary counts to filter, or use *Download sample CSV*, then *Upload CSV*, to load the same data as your own file.
